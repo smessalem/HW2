@@ -20,6 +20,17 @@ public class BigramModel {
     public void initModel(String fileName) throws IOException {
         mVocabulary = buildVocabularyIndex(fileName);
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
+        //debugging
+        for (String word : mVocabulary) {
+            System.out.print(word + " ");
+        }
+        System.out.println();
+        for (int i = 0; i < mBigramCounts.length; i++) {
+            for (int j = 0; j < mBigramCounts[i].length; j++) {
+                System.out.print(mBigramCounts[i][j] + " ");
+            }
+            System.out.println();
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -80,7 +91,7 @@ public class BigramModel {
         StringBuilder content = new StringBuilder();
         while ((line = bufferedReader.readLine()) != null) {
             content.append(line);
-            content.append(File.separator);
+            content.append(System.lineSeparator());
         }
         bufferedReader.close();
         return content.toString().split("\\s+");
@@ -111,13 +122,15 @@ public class BigramModel {
             if (token != null && token != SOME_NUM && vocabularySize < MAX_VOCABULARY_SIZE) {
                 if (findIndex(vocabularyBuilder.toString().split("\\s+"), token) == ELEMENT_NOT_FOUND) {
                     vocabularyBuilder.append(token);
-                    vocabularyBuilder.append(File.separator);
+                    vocabularyBuilder.append(System.lineSeparator());
                     vocabularySize++;
                 }
             }
         }
 
-        return vocabularyBuilder.toString().split("\\s+");
+        String[] vocabulary = vocabularyBuilder.toString().split("\\s+");
+
+        return vocabulary;
     }
 
     /*
