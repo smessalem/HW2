@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.util.regex.Pattern;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -84,25 +85,37 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    public String[] readFile(String fileName) throws IOException {
+    public String[][] readFile(String fileName) throws IOException {
         File fromFile = new File(fileName);
         BufferedReader bufferedReader = new BufferedReader(new FileReader(fromFile));
-        String line;
+        String fileLine;
         StringBuilder content = new StringBuilder();
-        while ((line = bufferedReader.readLine()) != null) {
-            content.append(line);
+        while ((fileLine = bufferedReader.readLine()) != null) {
+            content.append(fileLine);
             content.append(System.lineSeparator());
         }
+
+        String[] lines = content.toString().trim().split(Pattern.quote(System.lineSeparator()), -1);
+        String[][] wordsByLine = new String[lines.length][];
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            wordsByLine[i] = line.isEmpty() ? new String[0] : line.split("\\s+");
+        }
+
         bufferedReader.close();
-        return content.toString().split("\\s+");
+        return wordsByLine;
     }
 
-    public String[] normalizeTokens(String[] tokens) {
-        String[] normalizedTokens = new String[tokens.length];
+    public String[][] normalizeTokens(String[][] tokens) {
+        String[][] normalizedTokensByLine = new String[tokens.length][];
         for (int i = 0; i < tokens.length; i++) {
-            normalizedTokens[i] = normalizeWord(tokens[i]);
+            normalizedTokensByLine[i] = new String[tokens[i].length];
+            for (int j = 0; j < tokens[i].length; j++) {
+                normalizedTokensByLine[i][j] = normalizeWord(tokens[i][j]);
+            }
         }
-        return normalizedTokens;
+
+        return normalizedTokensByLine;
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -114,21 +127,23 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        String[] tokens = normalizeTokens(readFile(fileName));
+        String[][] tokens = normalizeTokens(readFile(fileName));
         StringBuilder vocabularyBuilder = new StringBuilder();
         int vocabularySize = 0;
 
-        for (String token : tokens) {
-            if (token != null && vocabularySize < MAX_VOCABULARY_SIZE) {
-                if (findIndex(vocabularyBuilder.toString().split("\\s+"), token) == ELEMENT_NOT_FOUND) {
-                    vocabularyBuilder.append(token);
-                    vocabularyBuilder.append(System.lineSeparator());
-                    vocabularySize++;
+        for (String[] lineTokens : tokens) {
+            for (String token : lineTokens) {
+                if (token != null && vocabularySize < MAX_VOCABULARY_SIZE) {
+                    if (findIndex(vocabularyBuilder.toString().trim().split("\\s+"), token) == ELEMENT_NOT_FOUND) {
+                        vocabularyBuilder.append(token);
+                        vocabularyBuilder.append(System.lineSeparator());
+                        vocabularySize++;
+                    }
                 }
             }
         }
 
-        String[] vocabulary = vocabularyBuilder.toString().split("\\s+");
+        String[] vocabulary = vocabularyBuilder.toString().trim().split("\\s+");
 
         return vocabulary;
     }
@@ -138,12 +153,13 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        String[] tokens = normalizeTokens(readFile(fileName));
+        String[][] tokens = normalizeTokens(readFile(fileName));
         int[][] mBigramCounts = new int[vocabulary.length][vocabulary.length];
 
-        for (int i = 0; i < tokens.length - 1; i++) {
-            String token1 = tokens[i];
-            String token2 = tokens[i + 1];
+        for (String[] lineTokens : tokens) {
+            for (int i = 0; i < lineTokens.length - 1; i++) {
+                String token1 = lineTokens[i];
+                String token2 = lineTokens[i + 1];
 
             if (token1 != null && token2 != null) {
                 int index1 = findIndex(vocabulary, token1);
@@ -154,6 +170,7 @@ public class BigramModel {
                 }
             }
         }
+    }
 
         return mBigramCounts;
     }
