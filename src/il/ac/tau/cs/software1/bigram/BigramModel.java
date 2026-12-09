@@ -119,7 +119,7 @@ public class BigramModel {
         int vocabularySize = 0;
 
         for (String token : tokens) {
-            if (token != null && token != SOME_NUM && vocabularySize < MAX_VOCABULARY_SIZE) {
+            if (token != null && vocabularySize < MAX_VOCABULARY_SIZE) {
                 if (findIndex(vocabularyBuilder.toString().split("\\s+"), token) == ELEMENT_NOT_FOUND) {
                     vocabularyBuilder.append(token);
                     vocabularyBuilder.append(System.lineSeparator());
@@ -145,7 +145,7 @@ public class BigramModel {
             String token1 = tokens[i];
             String token2 = tokens[i + 1];
 
-            if (token1 != null && token1 != SOME_NUM && token2 != null && token2 != SOME_NUM) {
+            if (token1 != null && token2 != null) {
                 int index1 = findIndex(vocabulary, token1);
                 int index2 = findIndex(vocabulary, token2);
 
