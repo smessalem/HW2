@@ -32,8 +32,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # JUnit runs the tests. The game code needs the LWJGL library in order to compile
-      # (the tests themselves never open a window).
+      # The game code needs LWJGL to compile and run tests (the tests never open a window).
       - name: Download libraries (JUnit, LWJGL)
         run: |
           mkdir -p lib
@@ -54,7 +53,7 @@ jobs:
       - name: Run tests
         run: |
           java -jar lib/junit.jar execute \
-            --class-path out/main:out/test \
+            --class-path out/main:out/test:lib/lwjgl.jar:lib/lwjgl-glfw.jar:lib/lwjgl-opengl.jar:lib/lwjgl-stb.jar \
             --scan-class-path \
             --fail-if-no-tests \
             --disable-banner \
